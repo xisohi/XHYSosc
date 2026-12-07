@@ -1,6 +1,6 @@
 {
-  "version": "261130",
-  "changeLog": "1: 启动优化第二轮：首屏不再等插件/播放器/本地音乐，默认开启插件懒加载，新增启动耗时落盘打点\\n",
+  "version": "261207",
+  "changeLog": "1: 启动优化：播放器初始化提到插件之前，界面出现后即可播放本地歌曲\\n2: 启动优化第三轮：目录创建移出启动关键路径，本地音乐只读缓存、文件校验延后到空闲，插件加载补充分段打点\\n",
   "download": [
     "https://gh.acmsz.top/https://github.com/xisohi/XHYSosc/releases/download/musicfree/app-universal-release.apk",
     "https://github.catvod.com/https://github.com/xisohi/XHYSosc/releases/download/musicfree/app-universal-release.apk"
