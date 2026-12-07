@@ -1,6 +1,6 @@
 {
   "version": "261207",
-  "changeLog": "1: 启动优化：播放器初始化提到插件之前，界面出现后即可播放本地歌曲\\n2: 启动优化第三轮：目录创建移出启动关键路径，本地音乐只读缓存、文件校验延后到空闲，插件加载补充分段打点\\n",
+  "changeLog": "1: perf(startup): 去掉定时批量挂载插件、播放器不等目录、本地音乐校验一天一次\\n2: - pluginManager: 删除启动 10s 后把懒加载插件全部 ensureMounted 的定时任务，\\n3: \\n4: 它会抵消懒加载并与其它插件的 eval 抢 JS 线程\\n5: - plugin: ensureMounted 增加耗时打点，便于定位首次使用插件时的卡顿\\n6: - bootstrap: 播放器初始化不再等文件夹创建，界面出来后约 2 秒即可播放\\n7: - localMusicSheet: 文件存在性校验限制为 24 小时一次，避免每次启动扫 500 首\\n",
   "download": [
     "https://gh.acmsz.top/https://github.com/xisohi/XHYSosc/releases/download/musicfree/app-universal-release.apk",
     "https://github.catvod.com/https://github.com/xisohi/XHYSosc/releases/download/musicfree/app-universal-release.apk"
