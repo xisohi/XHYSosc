@@ -1,6 +1,6 @@
 {
-  "version": "261207",
-  "changeLog": "1: perf(startup): 去掉定时批量挂载插件、播放器不等目录、本地音乐校验一天一次\\n2: - pluginManager: 删除启动 10s 后把懒加载插件全部 ensureMounted 的定时任务，\\n3: \\n4: 它会抵消懒加载并与其它插件的 eval 抢 JS 线程\\n5: - plugin: ensureMounted 增加耗时打点，便于定位首次使用插件时的卡顿\\n6: - bootstrap: 播放器初始化不再等文件夹创建，界面出来后约 2 秒即可播放\\n7: - localMusicSheet: 文件存在性校验限制为 24 小时一次，避免每次启动扫 500 首\\n",
+  "version": "261208",
+  "changeLog": "1: perf(startup): 本地歌曲在播放器就绪后立刻自动播放，不等插件初始化\\n2: - backgroundInit 里捕获本地音乐任务，播放器+本地音乐列表就绪即尝试自动播放\\n3: - 自动播放拆成两步：先只在当前歌曲是本地歌曲时播（约 5 秒出声），\\n4: \\n5: 在线歌曲仍等插件就绪后再触发，因为取播放地址依赖插件\\n6: - 自动播放失败只记日志，不影响启动流程\\n7: perf(plugin): 插件元信息改用 JSON 文件缓存、逐个加载并让出主线程、慢插件打点带名字\\n8: - 新增 data/pluginCache.json，key 为「文件名+体积+修改时间」，内容一变即失效\\n9: 之前 MMKV 的插件缓存经常命中不了，导致每次启动都要 eval 21 个插件（62 秒）\\n10: - 插件加载由 Promise.all 改为 for 循环 + 每次 delay(0) 让出事件循环，\\n11: 避免 eval 连续占满 JS 线程、界面整段无响应\\n12: - 单插件 eval 超 200ms 时日志记录插件名，便于定位元凶（可在设置里停用）\\n13: - 插件实例含循环引用导致写缓存抛错时不再影响插件加载\\n",
   "download": [
     "https://gh.acmsz.top/https://github.com/xisohi/XHYSosc/releases/download/musicfree/app-universal-release.apk",
     "https://github.catvod.com/https://github.com/xisohi/XHYSosc/releases/download/musicfree/app-universal-release.apk"
