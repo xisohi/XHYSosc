@@ -165,11 +165,13 @@ jobs:
         if: ${{ env.commit }}
         working-directory: XHYSosc/android
         env:
-          # versionName 取 package.json；versionCode 新工程里是硬编码的 400011，
-          # 这里按流水号递增，保证新包能覆盖安装旧包
-          VERSION_CODE: ${{ 400011 + github.run_number }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
+          # versionName 取 package.json；versionCode 新工程里是硬编码的 400011，
+          # 这里按流水号递增，保证新包能覆盖安装旧包。
+          # 注意：Actions 表达式不支持算术，加法只能放在 shell 里算
+          VERSION_CODE=$((400011 + RUN_NUMBER))
           sed -i "s/^def appVersionCode = .*/def appVersionCode = ${VERSION_CODE}/" app/build.gradle
           sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g/' gradle.properties
           grep -n "appVersionCode\|appVersion =" app/build.gradle
