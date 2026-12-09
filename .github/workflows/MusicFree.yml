@@ -2,7 +2,7 @@ name: 🎵 MusicFree
 
 on:
   schedule:
-    # 每天 01:30 UTC（北京时间 09:30），与 fongmi(01:00) 错开
+    # 每天 11:30 UTC（北京时间 19:30），与 fongmi(01:00) 错开
     - cron: 30 11 * * *
   workflow_dispatch:
     inputs:
@@ -14,17 +14,34 @@ on:
         description: '构建后不提交发布新版'
         required: false
         type: boolean
+      abi:
+        description: '目标架构（all = 全 ABI + universal，包通用但慢；arm64-v8a 只出 64 位，快）'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - arm64-v8a
+
+permissions:
+  contents: write
+
+concurrency:
+  group: musicfree-build
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
         include:
+          # 源仓库与分支：1.0.1 重写版在 main（0.x 旧版仍在 masterr，不再构建）
           - userName: xisohi
             repoName: MusicFree
-            branchName: masterr
+            branchName: main
 
     steps:
       - name: Checkout
@@ -35,20 +52,24 @@ jobs:
       - name: 🔍 检查新提交
         run: |
           # 构建源仓库的URL
-          upStream="https://github.com/${{  matrix.userName }}/${{ matrix.repoName }}"
+          upStream="https://github.com/${{ matrix.userName }}/${{ matrix.repoName }}"
           echo "upStream=$upStream" >> $GITHUB_ENV
 
-          # 通过GitHub API获取最新提交的SHA值
-          commit=$(curl -sL "https://api.github.com/repos/${{  matrix.userName }}/${{ matrix.repoName }}/commits/${{ matrix.branchName }}" | jq -r '.sha')
+          # 通过GitHub API获取最新提交的SHA值（带 token 避免匿名调用 60 次/小时的限流）
+          apiArgs=()
+          if [ -n "${{ secrets.GIT_TOKEN }}" ]; then
+            apiArgs=(-H "Authorization: Bearer ${{ secrets.GIT_TOKEN }}")
+          fi
+          commit=$(curl -sL "${apiArgs[@]}" "https://api.github.com/repos/${{ matrix.userName }}/${{ matrix.repoName }}/commits/${{ matrix.branchName }}" | jq -r '.sha')
 
           # 检查API调用是否成功
-          if [ $? -ne 0 ]; then
+          if [ -z "$commit" ] || [ "$commit" = "null" ]; then
             echo "Failed to get commit from API"
             exit 1
           fi
 
-          # 检查该提交是否已经在README.md中记录过
-          if [ -z "$commit" ] || ! grep -q "$commit" README.md; then
+          # 检查该提交是否已经在README.md中记录过；rebuild 时强制构建
+          if [ "${{ inputs.rebuild }}" = "true" ] || ! grep -q "$commit" README.md; then
             echo "commit=$commit" >> $GITHUB_ENV
             echo "commitS=${commit:0:7}" >> $GITHUB_ENV  # 取前7位作为短哈希
           fi
@@ -56,20 +77,23 @@ jobs:
       - name: 📥 检出 Source 源码
         if: ${{ env.commit }}
         run: |
-          # 克隆源仓库到XHYSosc目录
-          git clone ${{ env.upStream }} XHYSosc
+          # --recurse-submodules：原生播放内核依赖 cpp/taglib-engine/third_party/taglib 子模块，
+          # 不拉子模块会在 CMake 阶段直接失败
+          git clone --recurse-submodules ${{ env.upStream }} XHYSosc
           cd XHYSosc
-          # 切换到指定的提交版本
+          # 切换到指定的提交版本（子模块一起对齐）
           git checkout ${{ env.commit }}
-          # 生成版本标签（基于提交日期，格式：年+月+日）
-          echo "tag=$(git log --date=format:'%y%m%d' --pretty=format:%cd ${{ env.commitS }} -1)" >> $GITHUB_ENV
+          git submodule update --init --recursive
+          # 版本号取 package.json（1.0.x 语义化版本），不再用提交日期改名
+          echo "tag=$(node -p 'require("./package.json").version')" >> $GITHUB_ENV
           echo "dateStr=$(date -u +'%Y-%m-%d %H:%M UTC')" >> $GITHUB_ENV
 
       - name: Setup Node
         if: ${{ env.commit }}
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # package.json engines 要求 >= 22.22.1
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: XHYSosc/package-lock.json
 
@@ -77,20 +101,40 @@ jobs:
         if: ${{ env.commit }}
         working-directory: XHYSosc
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
 
       - name: Setup Java
         if: ${{ env.commit }}
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Accept Android SDK Licenses
+      - name: Setup Android SDK
         if: ${{ env.commit }}
+        env:
+          NDK_VERSION: '27.1.12297006'
         run: |
-          # ubuntu-latest 预装 Android SDK，接受 licenses 以便 gradle 自动下载缺失组件
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          set -euo pipefail
+          # 版本与 android/build.gradle 的 compileSdk / buildTools / ndk / cmake 对齐
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER=$(command -v sdkmanager)
+          fi
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0" \
+            "ndk;${NDK_VERSION}" \
+            "cmake;3.31.6"
+
+      - name: Setup Gradle
+        if: ${{ env.commit }}
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          # 自己下载发行版，不用仓库里的 gradle-wrapper.properties——
+          # 那里指向的腾讯镜像 9.4.1 包是坏的（404 / 非 zip），wrapper 会卡在下载
+          gradle-version: '9.4.1'
 
       - name: Generate Signing Config
         if: ${{ env.commit }}
@@ -98,16 +142,17 @@ jobs:
         run: |
           # 优先使用 GitHub Secrets 配置的正式签名
           if [ -n "${{ secrets.MUSICFREE_KEYSTORE_BASE64 }}" ]; then
-          echo "${{ secrets.MUSICFREE_KEYSTORE_BASE64 }}" | base64 -d > musicfree.jks
+          echo "${{ secrets.MUSICFREE_KEYSTORE_BASE64 }}" | base64 -d > app/musicfree.jks
           cat > keystore.properties <<'EOF'
-          RELEASE_STORE_FILE=../musicfree.jks
+          RELEASE_STORE_FILE=musicfree.jks
           RELEASE_STORE_PASSWORD=${{ secrets.MUSICFREE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS=${{ secrets.MUSICFREE_KEYSTORE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD=${{ secrets.MUSICFREE_KEYSTORE_KEY_PASSWORD }}
           EOF
           else
-          # 未配置正式签名时，使用仓库内置 debug.keystore 签名，APK 可直接安装
+          # 未配置正式签名时用仓库内置 debug.keystore，APK 可直接安装
           # 注意：app/build.gradle 中 file() 相对 app/ 模块目录，debug.keystore 位于 app/ 下
+          # 与上一次正式签名的包签名不同，覆盖安装会失败，需先卸载
           cat > keystore.properties <<'EOF'
           RELEASE_STORE_FILE=debug.keystore
           RELEASE_STORE_PASSWORD=android
@@ -119,13 +164,22 @@ jobs:
       - name: Build With Gradle
         if: ${{ env.commit }}
         working-directory: XHYSosc/android
+        env:
+          # versionName 取 package.json；versionCode 新工程里是硬编码的 400011，
+          # 这里按流水号递增，保证新包能覆盖安装旧包
+          VERSION_CODE: ${{ 400011 + github.run_number }}
         run: |
-          # 不再删除阿里云镜像
-          # sed -i "/aliyun/d" build.gradle
-          sed -i "s/def appVersion = getVersion()/def appVersion = '${{ env.tag }}'/" app/build.gradle
-          sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g/' gradle.properties
-          chmod +x gradlew
-          ./gradlew :app:assembleRelease --no-daemon --build-cache
+          set -euo pipefail
+          sed -i "s/^def appVersionCode = .*/def appVersionCode = ${VERSION_CODE}/" app/build.gradle
+          sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g/' gradle.properties
+          grep -n "appVersionCode\|appVersion =" app/build.gradle
+
+          # 不开 --parallel：AGP 每个原生任务各起一个 ninja，多个模块同时编会顶满内存
+          args=(:app:assembleRelease --no-daemon)
+          if [ "${{ inputs.abi }}" != "all" ]; then
+            args+=("-PreactNativeArchitectures=${{ inputs.abi }}")
+          fi
+          gradle "${args[@]}"
 
       - name: Collect APK
         if: ${{ env.commit }}
@@ -135,12 +189,19 @@ jobs:
           cp android/app/build/outputs/apk/release/*.apk apk/ 2>/dev/null || true
           ls -lh apk/
           echo "versionName=${{ env.tag }}" >> $GITHUB_ENV
+          # 记下要写进更新清单的包：优先 universal（全 ABI），只出单 ABI 时退到 arm64
+          apkName=$(cd apk && { ls *.apk | grep -m1 universal || ls *.apk | grep -m1 arm64 || ls *.apk | head -1; })
+          if [ -z "$apkName" ]; then
+            echo "::error::No APK produced"
+            exit 1
+          fi
+          echo "apkName=$apkName" >> $GITHUB_ENV
 
       - name: 📊 生成更新摘要
         if: ${{ env.commit }}
         working-directory: XHYSosc
         run: |
-          lastCommit=$(grep "${{ matrix.userName }}\/${{ matrix.repoName }}\/tree\/${{ matrix.branchName }}" ${{ github.workspace }}/README.md |grep -o '[a-z0-9]\{40\}' || true)
+          lastCommit=$(grep "${{ matrix.userName }}/${{ matrix.repoName }}/tree/${{ matrix.branchName }}" ${{ github.workspace }}/README.md |grep -o '[a-z0-9]\{40\}' || true)
           export LESSCHARSET=utf-8
           # 生成上次构建到本次构建之间的提交日志
           if [ -z "$lastCommit" ] || [ "${{ env.commit }}" == "${lastCommit}" ]; then
@@ -164,6 +225,7 @@ jobs:
         if: ${{ inputs.donotpublish && env.commit }}
         run: |
           echo "commit=" >> $GITHUB_ENV
+
       - name: Release and Upload Assets
         uses: ncipollo/release-action@main
         if: ${{ env.commit }}
@@ -192,14 +254,28 @@ jobs:
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url --add origin "https://${{ github.actor }}:${{ secrets.GIT_TOKEN }}@github.com/${{ github.repository }}"
           git pull --rebase
-          if grep -q "${{ matrix.userName }}/${{ matrix.repoName }}/tree/${{ matrix.branchName }}" README.md; then
-            sed -i "/${{ matrix.userName }}\/${{ matrix.repoName }}\/tree\/${{ matrix.branchName }}/s#Updated: [a-zA-Z0-9]*#Updated: ${{ env.commit }}#" README.md
+          # 顺手修好历史上漏了斜杠的记录（MusicFreetree/tree 那条），否则每次都会多追加一行
+          sed -i -E "s#(${matrix.userName}/${matrix.repoName})[a-z]*/?tree/[a-z0-9]+#\1/tree/${matrix.branchName}#g" README.md
+          if grep -q "${matrix.userName}/${matrix.repoName}/tree/${matrix.branchName}" README.md; then
+            sed -i "/${matrix.userName}\/${matrix.repoName}\/tree\/${matrix.branchName}/s#Updated: [a-zA-Z0-9]*#Updated: ${{ env.commit }}#" README.md
           else
-            echo "- [MusicFree/${{ matrix.branchName }}](${{ env.upStream }}/tree/${{ matrix.branchName }}) Updated: ${{ env.commit }}" >> README.md
+            echo "- [${matrix.repoName}/${matrix.branchName}](${{ env.upStream }}/tree/${matrix.branchName}) Updated: ${{ env.commit }}" >> README.md
           fi
           sed -i "s/update at .*/update at $(date '+%Y-%m-%d %H:%M:%S')/" README.md
-          # 更新应用更新配置文件（版本号 + 更新日志）
-          jq --arg version "${{ env.tag }}" --arg changelog "${{ env.changeLog }}" '.version = $version | .changeLog = $changelog' update/${{ matrix.repoName }}.json > tmp.json && mv tmp.json update/${{ matrix.repoName }}.json
+          # 更新应用更新配置文件：版本号 + 更新日志 + 下载地址（按本次实际产出的包生成，
+          # 只出 arm64 时才不会指到不存在的 universal 包）
+          apkName="${{ env.apkName }}"
+          if [ -z "$apkName" ]; then
+            echo "::error::No APK name recorded"
+            exit 1
+          fi
+          rawUrl="https://github.com/${matrix.userName}/XHYSosc/releases/download/musicfree/${apkName}"
+          jq --arg version "${{ env.tag }}" \
+             --arg changelog "${{ env.changeLog }}" \
+             --arg u1 "https://gh.acmsz.top/${rawUrl}" \
+             --arg u2 "https://github.catvod.com/${rawUrl}" \
+             '.version = $version | .changeLog = $changelog | .download = [$u1, $u2]' \
+             update/${{ matrix.repoName }}.json > tmp.json && mv tmp.json update/${{ matrix.repoName }}.json
           cat update/${{ matrix.repoName }}.json
           git add --all
           git commit -m "${{ env.commit }}" || true
