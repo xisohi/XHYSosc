@@ -257,11 +257,11 @@ jobs:
           git remote set-url --add origin "https://${{ github.actor }}:${{ secrets.GIT_TOKEN }}@github.com/${{ github.repository }}"
           git pull --rebase
           # 顺手修好历史上漏了斜杠的记录（MusicFreetree/tree 那条），否则每次都会多追加一行
-          sed -i -E "s#(${matrix.userName}/${matrix.repoName})[a-z]*/?tree/[a-z0-9]+#\1/tree/${matrix.branchName}#g" README.md
-          if grep -q "${matrix.userName}/${matrix.repoName}/tree/${matrix.branchName}" README.md; then
-            sed -i "/${matrix.userName}\/${matrix.repoName}\/tree\/${matrix.branchName}/s#Updated: [a-zA-Z0-9]*#Updated: ${{ env.commit }}#" README.md
+          sed -i -E "s#(${{ matrix.userName }}/${{ matrix.repoName }})[a-z]*/?tree/[a-z0-9]+#\1/tree/${{ matrix.branchName }}#g" README.md
+          if grep -q "${{ matrix.userName }}/${{ matrix.repoName }}/tree/${{ matrix.branchName }}" README.md; then
+            sed -i "/${{ matrix.userName }}\/${{ matrix.repoName }}\/tree\/${{ matrix.branchName }}/s#Updated: [a-zA-Z0-9]*#Updated: ${{ env.commit }}#" README.md
           else
-            echo "- [${matrix.repoName}/${matrix.branchName}](${{ env.upStream }}/tree/${matrix.branchName}) Updated: ${{ env.commit }}" >> README.md
+            echo "- [${{ matrix.repoName }}/${{ matrix.branchName }}](${{ env.upStream }}/tree/${{ matrix.branchName }}) Updated: ${{ env.commit }}" >> README.md
           fi
           sed -i "s/update at .*/update at $(date '+%Y-%m-%d %H:%M:%S')/" README.md
           # 更新应用更新配置文件：版本号 + 更新日志 + 下载地址（按本次实际产出的包生成，
@@ -271,7 +271,7 @@ jobs:
             echo "::error::No APK name recorded"
             exit 1
           fi
-          rawUrl="https://github.com/${matrix.userName}/XHYSosc/releases/download/musicfree/${apkName}"
+          rawUrl="https://github.com/${{ matrix.userName }}/XHYSosc/releases/download/musicfree/${apkName}"
           jq --arg version "${{ env.tag }}" \
              --arg changelog "${{ env.changeLog }}" \
              --arg u1 "https://gh.acmsz.top/${rawUrl}" \
