@@ -127,6 +127,8 @@ jobs:
             "build-tools;37.0.0" \
             "ndk;${NDK_VERSION}" \
             "cmake;3.31.6"
+          # ccache 的 CCACHE_COMPILERCHECK 要用到
+          echo "NDK_VERSION=${NDK_VERSION}" >> "$GITHUB_ENV"
 
       - name: Setup Gradle
         if: ${{ env.commit }}
@@ -135,6 +137,43 @@ jobs:
           # 自己下载发行版，不用仓库里的 gradle-wrapper.properties——
           # 那里指向的腾讯镜像 9.4.1 包是坏的（404 / 非 zip），wrapper 会卡在下载
           gradle-version: '9.4.1'
+
+      # 各 ABI 的 C++ 编译（reanimated / skia / app 原生模块）占构建大半时间，用 ccache 缓存编译结果。
+      # CMake 3.17+ 读 CMAKE_<LANG>_COMPILER_LAUNCHER 作默认值，第三方模块的 CMake 也一并生效
+      - name: Setup ccache
+        if: ${{ env.commit }}
+        run: |
+          set -euo pipefail
+          if ! command -v ccache > /dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ccache > /dev/null
+          fi
+          ccache --version | head -n 1
+          {
+            echo "CCACHE_DIR=${HOME}/.ccache"
+            # 源码路径按工作区改写成相对路径，换 commit 也能命中
+            echo "CCACHE_BASEDIR=${GITHUB_WORKSPACE}"
+            echo "CCACHE_NOHASHDIR=true"
+            # NDK 每次由 sdkmanager 重装，按 mtime 判断编译器会次次不命中；改按版本号
+            echo "CCACHE_COMPILERCHECK=string:ndk-${NDK_VERSION}"
+            echo "CCACHE_MAXSIZE=3G"
+            # 预编译头须放行 pch_defines,time_macros 才会进缓存；按 .pch.sum 算哈希
+            echo "CCACHE_SLOPPINESS=pch_defines,time_macros"
+            echo "CCACHE_PCH_EXTSUM=true"
+            echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+            echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+          } >> "$GITHUB_ENV"
+          ccache --zero-stats > /dev/null
+
+      - name: Cache ccache
+        if: ${{ env.commit }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-musicfree-${{ inputs.abi || 'all' }}-${{ github.sha }}
+          restore-keys: |
+            ccache-musicfree-${{ inputs.abi || 'all' }}-
+            ccache-musicfree-all-
 
       - name: Generate Signing Config
         if: ${{ env.commit }}
@@ -166,6 +205,8 @@ jobs:
         working-directory: XHYSosc/android
         env:
           RUN_NUMBER: ${{ github.run_number }}
+          # 定时触发时 inputs 上下文为空，这里兜底成 all，否则会拼出一个空的 ABI 列表
+          TARGET_ABI: ${{ inputs.abi || 'all' }}
         run: |
           set -euo pipefail
           # versionName 取 package.json；versionCode 新工程里是硬编码的 400011，
@@ -178,10 +219,14 @@ jobs:
 
           # 不开 --parallel：AGP 每个原生任务各起一个 ninja，多个模块同时编会顶满内存
           args=(:app:assembleRelease --no-daemon)
-          if [ "${{ inputs.abi }}" != "all" ]; then
-            args+=("-PreactNativeArchitectures=${{ inputs.abi }}")
+          if [ "${TARGET_ABI}" != "all" ]; then
+            args+=("-PreactNativeArchitectures=${TARGET_ABI}")
           fi
           gradle "${args[@]}"
+
+      - name: Show ccache statistics
+        if: always() && env.commit
+        run: ccache --show-stats || true
 
       - name: Collect APK
         if: ${{ env.commit }}
