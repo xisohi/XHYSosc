@@ -15,9 +15,9 @@ on:
         required: false
         type: boolean
       abi:
-        description: '目标架构（all = 全 ABI + universal，包通用但慢；单 ABI 只出那一份，快）'
+        description: '目标架构（默认 armeabi-v7a，只出 32 位单包；all = 全 ABI + universal）'
         required: true
-        default: 'all'
+        default: 'armeabi-v7a'
         type: choice
         options:
           - all
@@ -171,9 +171,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.ccache
-          key: ccache-musicfree-${{ inputs.abi || 'all' }}-${{ github.sha }}
+          key: ccache-musicfree-${{ inputs.abi || 'armeabi-v7a' }}-${{ github.sha }}
           restore-keys: |
-            ccache-musicfree-${{ inputs.abi || 'all' }}-
+            ccache-musicfree-${{ inputs.abi || 'armeabi-v7a' }}-
             ccache-musicfree-all-
 
       - name: Generate Signing Config
@@ -206,8 +206,8 @@ jobs:
         working-directory: XHYSosc/android
         env:
           RUN_NUMBER: ${{ github.run_number }}
-          # 定时触发时 inputs 上下文为空，这里兜底成 all，否则会拼出一个空的 ABI 列表
-          TARGET_ABI: ${{ inputs.abi || 'all' }}
+          # 定时触发时 inputs 上下文为空，兜底成默认的 32 位单包（车机是纯 armeabi-v7a）
+          TARGET_ABI: ${{ inputs.abi || 'armeabi-v7a' }}
         run: |
           set -euo pipefail
           # versionName 取 package.json；versionCode 新工程里是硬编码的 400011，
@@ -237,8 +237,8 @@ jobs:
           cp android/app/build/outputs/apk/release/*.apk apk/ 2>/dev/null || true
           ls -lh apk/
           echo "versionName=${{ env.tag }}" >> $GITHUB_ENV
-          # 记下要写进更新清单的包：优先 universal（全 ABI），只出单 ABI 时退到 arm64
-          apkName=$(cd apk && { ls *.apk | grep -m1 universal || ls *.apk | grep -m1 arm64 || ls *.apk | head -1; })
+          # 记下要写进更新清单的包：优先 universal（全 ABI），单 ABI 时按 arm64 → armeabi-v7a 退，最后兜底第一个
+          apkName=$(cd apk && { ls *.apk | grep -m1 universal || ls *.apk | grep -m1 arm64 || ls *.apk | grep -m1 armeabi || ls *.apk | head -1; })
           if [ -z "$apkName" ]; then
             echo "::error::No APK produced"
             exit 1
