@@ -15,13 +15,14 @@ on:
         required: false
         type: boolean
       abi:
-        description: '目标架构（all = 全 ABI + universal，包通用但慢；arm64-v8a 只出 64 位，快）'
+        description: '目标架构（all = 全 ABI + universal，包通用但慢；单 ABI 只出那一份，快）'
         required: true
         default: 'all'
         type: choice
         options:
           - all
           - arm64-v8a
+          - armeabi-v7a
 
 permissions:
   contents: write
