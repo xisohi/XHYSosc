@@ -1,5 +1,5 @@
 {
-	"spider": "./jar/custom_spider.jar;md5;d82c6d02d964df75c1e3eeabc9bdd6bc",
+	"spider": "./jar/custom_spider.jar;md5;1fbd87473c793ed348ca8c3d6574466b",
 	"wallpaper": "http://lcjly.cn/tupian",
 	"sites": [
 		{"key": "NongMin","name": "👩‍🌾农民","type": 3,"api": "csp_NongMin","searchable": 1,"filterable": 1},
@@ -7,10 +7,11 @@
 		{"key": "JinPai","name": "🥇金牌","type": 3,"api": "csp_JinPai","searchable": 1,"filterable": 1},
 		{"key": "TvDy","name": "电影天堂","type": 3,"api": "csp_TvDy","searchable": 1,"filterable": 1},
 		{"key": "Xb6v","name": "🧲新版6V","type": 3,"api": "csp_Xb6v","searchable": 1,"filterable": 1},
+		{"key": "Keke","name": "可可影视","type": 3,"api": "csp_Keke","searchable": 1,"filterable": 0},
 
-		{"key": "nmvm","name": "🐬农民影视┃py","type": 3,"api": "./py/农民影视.py","searchable":1,"quickSearch":1,"filterable":1},
-		{"key": "GZ","name": "🐬瓜子APP┃py","type": 3,"api": "./py/瓜子APP.py","searchable":1,"quickSearch":1,"filterable":1},
-		{"key": "JP","name": "🐬金牌APP┃py","type": 3,"api": "./py/金牌APP.py","searchable":1,"quickSearch":1,"filterable":1},
+		//{"key": "nmvm","name": "🐬农民影视┃py","type": 3,"api": "./py/农民影视.py","searchable":1,"quickSearch":1,"filterable":1},
+		//{"key": "GZ","name": "🐬瓜子APP┃py","type": 3,"api": "./py/瓜子APP.py","searchable":1,"quickSearch":1,"filterable":1},
+		//{"key": "JP","name": "🐬金牌APP┃py","type": 3,"api": "./py/金牌APP.py","searchable":1,"quickSearch":1,"filterable":1},
 		{"key": "txvm","name": "🐬腾讯视频┃py","type": 3,"api": "./py/腾讯视频.py","searchable":1,"quickSearch":1,"filterable":1},
 		{"key": "枫叶4K", "name": "🐬枫叶4K┃py", "type": 3, "api": "./py/枫叶4K.py","searchable":1,"quickSearch":1,"filterable":1},
 		{"key": "枫叶影院", "name": "🐬枫叶影院┃py", "type": 3, "api": "./py/枫叶影院.py","searchable":1,"quickSearch":1,"filterable":1, "changeable": 0},
