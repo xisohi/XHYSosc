@@ -52,4 +52,3 @@ This repo relies on the following third-party projects:
 - [xisohi/MusicFree/tree/main](https://github.com/xisohi/MusicFree/tree/main) (Updated: 08d10b42e13da3f0c2c707d71d1c44f02ffea924)
 - [xisohi/CarVoiceAssistant/tree/yy](https://github.com/xisohi/CarVoiceAssistant/tree/yy) (Updated: 5040f474a468a296ceb7bdafde12b6056e29db5e)
 - [CarVoiceAssistant/sherpa](https://github.com/xisohi/CarVoiceAssistant/tree/sherpa) Updated: 61bd8f78d796d5e0bdbbddb97301c666f557c97b
-- [CarVoiceAssistant/vosk](https://github.com/xisohi/CarVoiceAssistant/tree/vosk) Updated: 88fe5759a51319104c65ad640886b70a5348afae
