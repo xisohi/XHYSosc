@@ -1,5 +1,5 @@
 {
-	"spider": "./jar/custom_spider.jar;md5;5b1d1cfd78ee215c2843ffbe84a09638",
+	"spider": "./jar/custom_spider.jar;md5;82bd111af2d67f8883b30cd50f9f7d4a",
 	"wallpaper": "http://lcjly.cn/tupian",
 	"sites": [
 		{"key": "NongMin","name": "👩‍🌾农民","type": 3,"api": "csp_NongMin","searchable": 1,"filterable": 1},
