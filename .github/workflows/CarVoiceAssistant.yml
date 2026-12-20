@@ -1,4 +1,4 @@
-name: CarVoiceAssistant-sherpa
+name: CarVoiceAssistant
 
 on:
   schedule:
