@@ -40,7 +40,7 @@ This repo relies on the following third-party projects:
 
 
 - [xisohi/XHYSosc](https://github.com/xisohi/XHYSosc)
-- [xisohi/XHYSTV](https://github.com/xisohi/XHYSTV) (Updated: 51c26737e0510e91b35e525331082dab8d7bcce1)
+- [xisohi/XHYSTV](https://github.com/xisohi/XHYSTV) (Updated: 45a7b3d7dc239a72474fd3d4e55ce4c68f88b58c)
 - [xisohi/XHYS](https://github.com/xisohi/XHYS) (Updated: 41c31a9474318f308ce08205f6354c2498c0f186)
 - [xisohi/XHTV/tree/lkys](https://github.com/xisohi/XHTV/tree/lkys) (Updated: 68019ef28e9d0b75ff62984d3b64b2874baac3fc)
 - [xisohi/XHTV/tree/fongmi](https://github.com/xisohi/XHTV/tree/fongmi) (Updated: 6b4096164830a717c9682f59408c64fb068fba25)
