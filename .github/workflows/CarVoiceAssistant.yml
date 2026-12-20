@@ -1,4 +1,4 @@
-name: CarVoiceAssistant-vosk
+name: CarVoiceAssistant-sherpa
 
 on:
   schedule:
@@ -24,7 +24,7 @@ jobs:
         include:
           - userName: xisohi
             repoName: CarVoiceAssistant
-            branchName: vosk
+            branchName: sherpa
 
     steps:
       - name: Checkout
