@@ -49,5 +49,5 @@ This repo relies on the following third-party projects:
 - [xisohi/CatPawOpen/tree/main](https://github.com/xisohi/CatPawOpen/tree/main) (Updated: c41c0c9614ef84f215fa5ba103fb919886c629d6)
 - [xisohi/XHlive](https://github.com/xisohi/XHlive) (Updated: f23a88a62811e04ea05f088e858157f37fdbcf60)
 - [xisohi/XHlive/tree/kitkat](https://github.com/xisohi/XHlive/tree/kitkat) (Updated: be1c138762d05ed9a51934d08de5304dc6ddd71d)
-- [xisohi/MusicFree/tree/main](https://github.com/xisohi/MusicFree/tree/main) (Updated: f3b64169d4eeabc76c43373ab26a40b5cf9425fc)
+- [xisohi/MusicFree/tree/main](https://github.com/xisohi/MusicFree/tree/main) (Updated: b3e7d3a7bc008340320c0143ed1f42f43f707f8a)
 - [xisohi/CarVoiceAssistant/sherpa](https://github.com/xisohi/CarVoiceAssistant/tree/sherpa) Updated: 57c3c5d5209cd5a9fd23f870da0a7ad70b7525f1
