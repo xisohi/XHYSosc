@@ -149,7 +149,8 @@ function formatArtistItem(_) {
 }
 // 随机返回字符串
 function R(x, z) {
-    let t, z = z || "1234567890abcdef";
+    let t;
+    z = z || "1234567890abcdef";
     if (x == "randomUUID") {
         t = [R(8), R(4), R(4), R(4), R(12)].join("-");
     } else {
