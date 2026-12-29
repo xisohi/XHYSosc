@@ -282,7 +282,10 @@ async function getLyric(musicItem) {
       },
     })
   ).data;
-  const list = res.data.lrclist;
+  const list = res?.data?.lrclist;
+  if (!Array.isArray(list) || list.length === 0) {
+    return null;
+  }
   return {
     rawLrc: list.map((_) => `[${_.time}]${_.lineLyric}`).join("\n"),
   };

@@ -1,12 +1,15 @@
 {
-  "desc": "MusicFree 插件订阅：本目录 14 个插件的全量索引。使用与风险说明见 MusicFree/README.md。",
+  "desc": "MusicFree 插件订阅：本目录 10 个可用插件的全量索引。使用与风险说明见 MusicFree/README.md。",
   "plugins": [
     {"name": "网易音乐", "url": "https://xhys.xisohi.dpdns.org/MusicFree/网易音乐.js", "version": "2025.09.14"},
-    {"name": "酷我", "url": "https://xhys.xisohi.dpdns.org/MusicFree/酷我.js", "version": "1.0.0"},
-    {"name": "酷狗", "url": "https://xhys.xisohi.dpdns.org/MusicFree/酷狗1.js", "version": "0.0.1"},
     {"name": "腾讯音乐", "url": "https://xhys.xisohi.dpdns.org/MusicFree/腾讯音乐.js", "version": "2025.09.13"},
+    {"name": "酷狗音乐", "url": "https://xhys.xisohi.dpdns.org/MusicFree/酷狗.js", "version": "2025.10.01"},
+    {"name": "酷狗", "url": "https://xhys.xisohi.dpdns.org/MusicFree/酷狗1.js", "version": "0.0.1"},
+    {"name": "酷我", "url": "https://xhys.xisohi.dpdns.org/MusicFree/酷我.js", "version": "1.0.0"},
     {"name": "开心汽水", "url": "https://xhys.xisohi.dpdns.org/MusicFree/汽水音乐.js", "version": "0.1.5"},
+    {"name": "千千", "url": "https://xhys.xisohi.dpdns.org/MusicFree/千千.js", "version": "0.1.3"},
     {"name": "猫耳FM", "url": "https://xhys.xisohi.dpdns.org/MusicFree/猫耳FM.js", "version": "0.1.4"},
-    {"name": "bilibili", "url": "https://xhys.xisohi.dpdns.org/MusicFree/bilibili.js", "version": "0.3.0"}
+    {"name": "bilibili", "url": "https://xhys.xisohi.dpdns.org/MusicFree/bilibili.js", "version": "0.3.0"},
+    {"name": "RadioBrowser", "url": "https://xhys.xisohi.dpdns.org/MusicFree/xinghai-radio-browser.infov0.2.js", "version": "0.0.2"}
   ]
 }
