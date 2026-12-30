@@ -1,5 +1,5 @@
 {
-	"spider": "./jar/custom_spider.jar;md5;aeb8ab9baa0f2d39aa2c51beb4978a88",
+	"spider": "./jar/custom_spider.jar;md5;76f9576afa651f2ebd7a4b7831ad057b",
 	"wallpaper": "http://lcjly.cn/tupian",
 	"sites": [
 		{
@@ -168,6 +168,14 @@
 			"searchable": 1,
 			"quickSearch": 1,
 			"filterable": 1
+		},
+		{
+			"key": "HanXiaoQuan",
+			"name": "韩小圈",
+			"type": 3,
+			"api": "csp_HanXiaoQuan",
+			"searchable": 1,
+			"quickSearch": 1
 		},
 		{
 			"key": "txvm",
@@ -1377,15 +1385,6 @@
 			"filterable": 1
 		},
 		{
-			"key": "韩小圈",
-			"name": "🐬韩小圈┃py",
-			"type": 3,
-			"api": "./py/韩小圈.py",
-			"searchable": 1,
-			"quickSearch": 1,
-			"filterable": 1
-		},
-		{
 			"key": "音乐聚合",
 			"name": "🐬音乐聚合┃py",
 			"type": 3,
@@ -1449,6 +1448,25 @@
 			"ext": "./json/Music1.json",
 			"jar": "./jar/so.jar",
 			"filterable": 1
+		},
+		{
+			"key": "WebDAV",
+			"name": "WebDAV|网盘",
+			"type": 3,
+			"api": "csp_WebDAV",
+			"searchable": 0,
+			"changeable": 0,
+			"ext": "./json/webdav.json"
+		},
+		{
+			"key": "AList",
+			"name": "AList|网盘",
+			"type": 3,
+			"api": "csp_AList",
+			"searchable": 1,
+			"quickSearch": 1,
+			"filterable": 1,
+			"ext": "./json/alist.json"
 		}
 	],
 	"parses": [
@@ -2433,13 +2451,6 @@
 					"value": "600000000"
 				}
 			]
-		}
-	],
-	"drives": [
-		{
-			"name": "阿里",
-			"password": "43886374072944a2bcc55a0ed129ab48",
-			"type": "alidrive"
 		}
 	],
 	"ads": [
