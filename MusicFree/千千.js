@@ -270,3 +270,20 @@ module.exports = {
     getTopLists,
     getTopListDetail,
 };
+
+
+/* ===== 本仓库补丁：歌词搜索（复用音乐搜索结果，交本插件 getLyric 取词）===== */
+;(function (def) {
+    if (!def) return;
+    var orig = def.search;
+    if (typeof orig !== 'function' || typeof def.getLyric !== 'function') return;
+    if (!Array.isArray(def.supportedSearchType)) def.supportedSearchType = [];
+    if (def.supportedSearchType.indexOf('lyric') < 0) def.supportedSearchType.push('lyric');
+    def.version = '0.1.4';
+    def.srcUrl = 'https://raw.githubusercontent.com/xisohi/XHYSosc/master/MusicFree/%E5%8D%83%E5%8D%83.js';
+    def.search = async function (query, page, type) {
+        if (type !== 'lyric') return orig.call(def, query, page, type);
+        var r = await orig.call(def, query, page, 'music');
+        return { isEnd: r ? !!r.isEnd : true, data: (r && r.data) || [] };
+    };
+})(module.exports && module.exports.default ? module.exports.default : module.exports);
