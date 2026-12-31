@@ -701,6 +701,19 @@ async function getLyric(musicItem) {
     }
 }
 
+// 歌词搜索结果映射：该接口返回 PascalCase 字段（SongName/SingerName/FileHash），
+// 不能复用 formatMusicItem（它读 _.hash，歌词结果没有该字段）
+function formatLyricItem(_) {
+    return {
+        title: _.SongName,
+        artist: _.SingerName,
+        album: _.AlbumName,
+        id: _.FileHash,
+        hash: _.FileHash,
+        duration: (_.TimeLength || 0) * 1000,
+    };
+}
+
 
 
 // 实现搜索
@@ -722,7 +735,7 @@ async function search(query, page, type) {
             v: "v1",
             s: "lyric",
             p: "platform=WebFilter",
-            m: formatMusicItem
+            m: formatLyricItem
         },
         "sheet": {
             v: "v1",
