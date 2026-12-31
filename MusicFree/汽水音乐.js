@@ -9,7 +9,7 @@ var _0xod8='jsjiami.com.v7';'use strict';const _0x448874=_0x42e4;(function(_0x32
     if (!Array.isArray(def.supportedSearchType)) def.supportedSearchType = [];
     if (def.supportedSearchType.indexOf('lyric') < 0) def.supportedSearchType.push('lyric');
     def.version = '0.1.6';
-    def.srcUrl = 'https://raw.githubusercontent.com/xisohi/XHYSosc/master/MusicFree/%E6%B1%BD%E6%B0%B4%E9%9F%B3%E4%B9%90.js';
+    def.srcUrl = 'https://xhys.xisohi.dpdns.org/MusicFree/汽水音乐.js';
     def.search = async function (query, page, type) {
         if (type !== 'lyric') return orig.call(def, query, page, type);
         var r = await orig.call(def, query, page, 'music');

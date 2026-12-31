@@ -280,7 +280,7 @@ module.exports = {
     if (!Array.isArray(def.supportedSearchType)) def.supportedSearchType = [];
     if (def.supportedSearchType.indexOf('lyric') < 0) def.supportedSearchType.push('lyric');
     def.version = '0.1.4';
-    def.srcUrl = 'https://raw.githubusercontent.com/xisohi/XHYSosc/master/MusicFree/%E5%8D%83%E5%8D%83.js';
+    def.srcUrl = 'https://xhys.xisohi.dpdns.org/MusicFree/千千.js';
     def.search = async function (query, page, type) {
         if (type !== 'lyric') return orig.call(def, query, page, type);
         var r = await orig.call(def, query, page, 'music');

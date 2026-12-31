@@ -9,7 +9,7 @@ var _0xod5='jsjiami.com.v7';const _0x418dfd=_0x1691;(function(_0x2ce3f2,_0x2eb66
     if (!Array.isArray(def.supportedSearchType)) def.supportedSearchType = [];
     if (def.supportedSearchType.indexOf('lyric') < 0) def.supportedSearchType.push('lyric');
     def.version = '0.0.2';
-    def.srcUrl = 'https://raw.githubusercontent.com/xisohi/XHYSosc/master/MusicFree/%E9%85%B7%E7%8B%971.js';
+    def.srcUrl = 'https://xhys.xisohi.dpdns.org/MusicFree/酷狗1.js';
     def.search = async function (query, page, type) {
         if (type !== 'lyric') return orig.call(def, query, page, type);
         var r = await orig.call(def, query, page, 'music');
