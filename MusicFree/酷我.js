@@ -273,22 +273,111 @@ async function getArtistWorks(artistItem, page, type) {
   }
 }
 
-async function getLyric(musicItem) {
-  const res = (
-    await axios_1.default.get("http://m.kuwo.cn/newh5/singles/songinfoandlrc", {
-      params: {
-        musicId: musicItem.id,
-        httpStatus: 1,
-      },
-    })
-  ).data;
-  const list = res?.data?.lrclist;
-  if (!Array.isArray(list) || list.length === 0) {
+// 酷我官方取词接口（songinfoandlrc）存在随机风控：同一个 musicId 时而返回 200 + lrclist，
+// 时而返回 status:301 音乐查询失败。故失败时按「歌名 + 歌手」到网易云曲库兜底取词。
+const LYRIC_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36";
+
+async function getLyricFromKuwo(musicItem) {
+  try {
+    const res = (
+      await axios_1.default.get("http://m.kuwo.cn/newh5/singles/songinfoandlrc", {
+        params: {
+          musicId: musicItem.id,
+          httpStatus: 1,
+        },
+      })
+    ).data;
+    const list = res?.data?.lrclist;
+    if (!Array.isArray(list) || list.length === 0) return null;
+    const lrc = list
+      .filter((_) => _ && _.lineLyric)
+      .map((_) => `[${_.time}]${_.lineLyric}`)
+      .join("\n");
+    return lrc.trim().length > 20 ? { rawLrc: lrc } : null;
+  } catch (e) {
     return null;
   }
-  return {
-    rawLrc: list.map((_) => `[${_.time}]${_.lineLyric}`).join("\n"),
-  };
+}
+
+function simplifySongTitle(s) {
+  return String(s || "")
+    .replace(/[（(【\[《].*?[）)】\]》]/g, "")
+    .replace(/[-－—_~～].*$/, "")
+    .replace(/[\s.·、,，]/g, "")
+    .toLowerCase();
+}
+
+async function getLyricFromNetease(musicItem) {
+  const title = String(musicItem.title || "").trim();
+  if (!title) return null;
+  const artist = String(musicItem.artist || "")
+    .split(/[\/&、,;]/)[0]
+    .trim();
+  const keyword = artist ? `${title} ${artist}` : title;
+  const searchRes = await axios_1.default.get(
+    "https://music.163.com/api/search/get",
+    {
+      params: { s: keyword, type: 1, limit: 10, offset: 0 },
+      headers: { "user-agent": LYRIC_UA, referer: "https://music.163.com/" },
+      timeout: 15000,
+    },
+  );
+  const songs = searchRes?.data?.result?.songs || [];
+  const target = simplifySongTitle(title);
+  const normSinger = (s) => String(s || "").replace(/[\s.·、,，/&]/g, "");
+  const artistNorm = normSinger(artist);
+  // 网易云曲库里翻唱/纯音乐改编极多，且词往往是改编者自填，故先把标题带这类标记的条目剔掉
+  const REJECT_TITLE = /(翻唱|cover|纯音乐|钢琴|伴奏|remix|女声|男声|童声|版|demo|instrumental)/i;
+  const candidates = [];
+  for (const song of songs) {
+    if (!song || !song.id) continue;
+    const rawName = String(song.name || "");
+    if (REJECT_TITLE.test(rawName)) continue;
+    const name = simplifySongTitle(rawName);
+    // 标题必须就是这首（或这首的衍生名），否则歌手对上也只是同名/掺了别的歌
+    if (name !== target && name.indexOf(target) !== 0) continue;
+    const singers = (song.artists || song.ar || []).map((a) =>
+      normSinger(a && a.name),
+    );
+    // 歌手必须完全一致（只允许空格/标点差异），对不上宁可不出词也不给错词
+    if (artistNorm && singers.indexOf(artistNorm) < 0) continue;
+    let score = 0;
+    if (artistNorm) score += 2;
+    if (name === target) score += 3;
+    else score += 1;
+    candidates.push({ id: song.id, score });
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  for (const c of candidates.slice(0, 3)) {
+    try {
+      const lrcRes = await axios_1.default.get(
+        "https://music.163.com/api/song/lyric",
+        {
+          params: { id: c.id, lv: 1, kv: 0, tv: 0 },
+          headers: { "user-agent": LYRIC_UA, referer: "https://music.163.com/" },
+          timeout: 15000,
+        },
+      );
+      const lrc = lrcRes?.data?.lrc?.lyric;
+      if (lrc && lrc.trim().length > 30 && lrc.indexOf("[") >= 0) {
+        return { rawLrc: lrc };
+      }
+    } catch (e) {
+      // 单条取词失败继续试下一条
+    }
+  }
+  return null;
+}
+
+async function getLyric(musicItem) {
+  const own = await getLyricFromKuwo(musicItem);
+  if (own) return own;
+  try {
+    return await getLyricFromNetease(musicItem);
+  } catch (e) {
+    return null;
+  }
 }
 
 async function getAlbumInfo(albumItem) {
@@ -607,7 +696,7 @@ async function getMusicInfo(musicItem) {
 module.exports = {
   platform: "酷我",
   author: "玥然OvO",
-  version: "1.0.1",
+  version: "1.0.2",
   appVersion: ">0.1.0-alpha.0",
   srcUrl: "https://xhys.xisohi.dpdns.org/MusicFree/酷我.js",
   cacheControl: "no-cache",
@@ -618,9 +707,13 @@ module.exports = {
       "导入时间和歌单大小有关，请耐心等待",
     ],
   },
-  supportedSearchType: ["music", "album", "sheet", "artist"],
+  supportedSearchType: ["music", "album", "sheet", "artist", "lyric"],
   async search(query, page, type) {
     if (type === "music") return await searchMusic(query, page);
+    if (type === "lyric") {
+      const r = await searchMusic(query, page);
+      return { isEnd: r ? !!r.isEnd : true, data: (r && (r.data || r.musicList)) || [] };
+    }
     if (type === "album") return await searchAlbum(query, page);
     if (type === "artist") return await searchArtist(query, page);
     if (type === "sheet") return await searchMusicSheet(query, page);

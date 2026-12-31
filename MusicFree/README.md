@@ -58,7 +58,7 @@ https://raw.githubusercontent.com/xisohi/XHYSosc/master/MusicFree/<文件名>
 | `腾讯音乐.js` | 腾讯音乐 | 2025.09.13 | Thomas喲（反馈群 365976134） | music / album / sheet / artist / lyric | 支持单曲导入与评论；QQ 歌单可粘贴分享链接或纯数字 ID |
 | `酷狗.js` | 酷狗音乐 | 2025.12.31 | Thomas喲（反馈群 365976134） | music / album / sheet / artist / lyric | 歌单只认**酷狗码**（纯数字），不认链接；歌词搜索单独走了 `formatLyricItem`（该接口返回 PascalCase 字段） |
 | `酷狗1.js` | 酷狗 | 0.0.2 | xixi | music / album / sheet / artist / lyric | 功能齐全（歌词 / 榜单 / 评论 / 歌单 / 歌手作品）；**jsjiami 混淆**，歌词搜索为末尾追加补丁 |
-| `酷我.js` | 酷我 | 1.0.1 | 玥然OvO | music / album / sheet / artist | 榜单、歌手作品、推荐歌单、歌单导入可用；官方取词接口 `songinfoandlrc` 现在基本都返回 `status:301`，取不到词，故不列入歌词源 |
+| `酷我.js` | 酷我 | 1.0.2 | 玥然OvO | music / album / sheet / artist / lyric | 榜单、歌手作品、推荐歌单、歌单导入可用；官方取词接口偶发 `status:301`，失败时按「歌名+歌手」取网易云歌词兜底，且要求歌手与标题都对得上，避免把翻唱自填词当成原词 |
 | `汽水音乐.js` | 开心汽水 | 0.1.6 | 鸿蒙 | music / lyric | 全功能（榜单 / 评论 / 歌单 / 歌手作品 / 推荐歌单）；**jsjiami 混淆**，歌词搜索为末尾追加补丁 |
 | `千千.js` | 千千 | 0.1.4 | 猫头猫 | music / album / artist / lyric | 官方插件；**只有 standard 一档**，往高选会拿不到播放地址；取词返回的是 lrc 文件 URL |
 | `猫耳FM.js` | 猫耳FM | 0.1.4 | 猫头猫 | music / album | 官方插件；只展示免费节目（`pay_type == 0`），付费内容搜不到；无歌词 |
@@ -70,8 +70,8 @@ https://raw.githubusercontent.com/xisohi/XHYSosc/master/MusicFree/<文件名>
 - 混淆插件（`酷狗1.js`、`汽水音乐.js`）的平台名和版本是从 `module.exports` 里读出来的，不是看文件名猜的。想自己改功能请拿 `酷我.js` 当底版。
 - `xinghai-radio-browser.infov0.2.js` 文件名写 `v0.2`、实际导出 `0.0.2`，以导出值为准。
 - `酷狗.js` 与 `酷狗1.js` 是两个不同插件（一个 Thomas喲 的 2025.12.31 版，一个 xixi 的 0.0.2 版），可以同时装、按需切换。
-- 歌词搜索面板只列「`supportedSearchType` 含 `lyric` + 有 `getLyric`」的源：现在能出词的是 酷狗音乐、酷狗1、开心汽水、千千、网易音乐、腾讯音乐；`酷我` 官方取词接口基本返回 `301`、`猫耳FM` 与 `bilibili` 无取词方法、`RadioBrowser` 是电台无词，都不进面板。
-- `酷我.js` 不接别家歌词：酷我官方 `songinfoandlrc` 对绝大多数 id 返回 `status:301 音乐查询失败`（偶发成功，属服务端限流），按「只走官方接口」的原则没有做跨平台兜底；`getMusicInfo` 在同一接口失败时返回空对象，只影响详情页封面，不影响搜索与播放。
+- 歌词搜索面板只列「`supportedSearchType` 含 `lyric` + 有 `getLyric`」的源：现在能出词的是 酷狗音乐、酷狗1、酷我、开心汽水、千千、网易音乐、腾讯音乐；`猫耳FM` 与 `bilibili` 无取词方法、`RadioBrowser` 是电台无词，都不进面板。
+- `酷我.js` 的取词是「官方优先 + 网易兜底」：酷我 `songinfoandlrc` 有随机风控（同一 id 时而 `200` 带 `lrclist`、时而 `status:301`），失败时按「歌名 + 歌手」到网易云取词。兜底**要求歌手名完全一致、标题简化后一致**，因为网易对周杰伦等歌手没有版权，搜索结果里全是翻唱且词多为改编者自填（稻香的「治愈版」只有 289 字自创词）；对不上就返回空，宁可不显示也不给错词。`getMusicInfo` 在同一接口失败时返回空对象，只影响详情页封面，不影响搜索与播放。
 - `RadioBrowser` 是电台源，搜索/播放逻辑与专辑歌手那套不同：搜索结果的「歌手」是电台国家/语种，播放的是直播流，拖动进度条无效属正常。
 - 星海四个音乐源（kg / kw / wy / qs）已于 2026-12-28 下架：它们取直链依赖 `yy.zddyr.top`，该域名已在多个公共 DNS 上返回 NXDOMAIN，搜索到了也播不了。需要时可以自己从上游再取新版。
 
@@ -85,7 +85,7 @@ https://raw.githubusercontent.com/xisohi/XHYSosc/master/MusicFree/<文件名>
 | ikun 卡密 | `api.ikunshare.com` | 网易、腾讯、酷狗音乐 |
 | 元力 | `13413.kstore.vip` | 网易、腾讯、酷狗音乐 |
 | 免费聚合 | `lxmusicapi.onrender.com` | 网易、腾讯、酷狗音乐（免费实例会休眠，首播超时多半是它） |
-| 平台官方 | `*.kuwo.cn`、`*.kugou.com`、`music.163.com`、`y.qq.com`、`missevan.com`、`bilibili.com`、`radio-browser.info` | 酷我、千千、猫耳FM、bilibili、RadioBrowser |
+| 平台官方 | `*.kuwo.cn`、`*.kugou.com`、`music.163.com`、`y.qq.com`、`missevan.com`、`bilibili.com`、`radio-browser.info` | 酷我（取词兜底另走 `music.163.com`）、千千、猫耳FM、bilibili、RadioBrowser |
 
 需要知道的几点：
 
@@ -116,7 +116,7 @@ MusicFree 的音质只有四档，各插件自行映射到平台自己的档位�
 | 条目 | 文件 | 版本 |
 |:--|:--|:--|
 | 网易音乐 / 腾讯音乐 / 酷狗音乐 / 开心汽水 | `网易音乐.js` / `腾讯音乐.js` / `酷狗.js` / `汽水音乐.js` | 2025.09.14 / 2025.09.13 / 2025.12.31 / 0.1.6 |
-| 酷我 / 千千 / 猫耳FM / bilibili / 酷狗 | `酷我.js` / `千千.js` / `猫耳FM.js` / `bilibili.js` / `酷狗1.js` | 1.0.1 / 0.1.4 / 0.1.4 / 0.3.0 / 0.0.2 |
+| 酷我 / 千千 / 猫耳FM / bilibili / 酷狗 | `酷我.js` / `千千.js` / `猫耳FM.js` / `bilibili.js` / `酷狗1.js` | 1.0.2 / 0.1.4 / 0.1.4 / 0.3.0 / 0.0.2 |
 | RadioBrowser | `xinghai-radio-browser.infov0.2.js` | 0.0.2 |
 
 几个约定：
