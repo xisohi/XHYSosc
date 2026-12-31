@@ -56,20 +56,22 @@ https://raw.githubusercontent.com/xisohi/XHYSosc/master/MusicFree/<文件名>
 |:--|:--|:--|:--|:--|:--|
 | `网易音乐.js` | 网易音乐 | 2025.09.14 | Thomas喲（反馈群 365976134） | music / album / sheet / artist / lyric | 支持单曲与歌单导入、评论；用户变量可填 `music_u`（cookie）、`ikun_key`（卡密）、`source`（酷我白名单渠道） |
 | `腾讯音乐.js` | 腾讯音乐 | 2025.09.13 | Thomas喲（反馈群 365976134） | music / album / sheet / artist / lyric | 支持单曲导入与评论；QQ 歌单可粘贴分享链接或纯数字 ID |
-| `酷狗.js` | 酷狗音乐 | 2025.10.01 | Thomas喲（反馈群 365976134） | music / album / sheet / artist / lyric | 歌单只认**酷狗码**（纯数字），不认链接；带用户变量 |
-| `酷狗1.js` | 酷狗 | 0.0.1 | xixi | music / album / sheet / artist | 功能齐全（歌词 / 榜单 / 评论 / 歌单 / 歌手作品）；**jsjiami 混淆**，无法直接改 |
-| `酷我.js` | 酷我 | 1.0.0 | 玥然OvO | music / album / sheet / artist | 歌词、榜单、歌手作品、推荐歌单、歌单导入都有；源码可读 |
-| `汽水音乐.js` | 开心汽水 | 0.1.5 | 鸿蒙 | music | 全功能（榜单 / 评论 / 歌单 / 歌手作品 / 推荐歌单）；**jsjiami 混淆** |
-| `千千.js` | 千千 | 0.1.3 | 猫头猫 | music / album / artist | 官方插件；**只有 standard 一档**，往高选会拿不到播放地址 |
-| `猫耳FM.js` | 猫耳FM | 0.1.4 | 猫头猫 | music / album | 官方插件；只展示免费节目（`pay_type == 0`），付费内容搜不到 |
-| `bilibili.js` | bilibili | 0.3.0 | 猫头猫 | music / album / artist | 官方插件；把**公开**收藏夹当歌单导入（H5/PC 复制收藏夹链接或填 ID），非公开收藏夹导不进来 |
-| `xinghai-radio-browser.infov0.2.js` | RadioBrowser | 0.0.2 | 星海 & 万去了了 | music | 不是音乐平台，是**全球电台**：走 `radio-browser.info` 镜像，支持中文台名翻译；用户变量可设流格式（1=MP3 / 2=AAC / 3=HLS）和「连续失败 N 首自动停止」 |
+| `酷狗.js` | 酷狗音乐 | 2025.12.31 | Thomas喲（反馈群 365976134） | music / album / sheet / artist / lyric | 歌单只认**酷狗码**（纯数字），不认链接；歌词搜索单独走了 `formatLyricItem`（该接口返回 PascalCase 字段） |
+| `酷狗1.js` | 酷狗 | 0.0.2 | xixi | music / album / sheet / artist / lyric | 功能齐全（歌词 / 榜单 / 评论 / 歌单 / 歌手作品）；**jsjiami 混淆**，歌词搜索为末尾追加补丁 |
+| `酷我.js` | 酷我 | 1.0.1 | 玥然OvO | music / album / sheet / artist | 榜单、歌手作品、推荐歌单、歌单导入可用；官方取词接口 `songinfoandlrc` 现在基本都返回 `status:301`，取不到词，故不列入歌词源 |
+| `汽水音乐.js` | 开心汽水 | 0.1.6 | 鸿蒙 | music / lyric | 全功能（榜单 / 评论 / 歌单 / 歌手作品 / 推荐歌单）；**jsjiami 混淆**，歌词搜索为末尾追加补丁 |
+| `千千.js` | 千千 | 0.1.4 | 猫头猫 | music / album / artist / lyric | 官方插件；**只有 standard 一档**，往高选会拿不到播放地址；取词返回的是 lrc 文件 URL |
+| `猫耳FM.js` | 猫耳FM | 0.1.4 | 猫头猫 | music / album | 官方插件；只展示免费节目（`pay_type == 0`），付费内容搜不到；无歌词 |
+| `bilibili.js` | bilibili | 0.3.0 | 猫头猫 | music / album / artist | 官方插件；把**公开**收藏夹当歌单导入（H5/PC 复制收藏夹链接或填 ID），非公开收藏夹导不进来；无歌词 |
+| `xinghai-radio-browser.infov0.2.js` | RadioBrowser | 0.0.2 | 星海 & 万去了了 | music | 不是音乐平台，是**全球电台**：走 `radio-browser.info` 镜像，支持中文台名翻译；用户变量可设流格式（1=MP3 / 2=AAC / 3=HLS）和「连续失败 N 首自动停止」；电台无词 |
 
 几点说明：
 
 - 混淆插件（`酷狗1.js`、`汽水音乐.js`）的平台名和版本是从 `module.exports` 里读出来的，不是看文件名猜的。想自己改功能请拿 `酷我.js` 当底版。
 - `xinghai-radio-browser.infov0.2.js` 文件名写 `v0.2`、实际导出 `0.0.2`，以导出值为准。
-- `酷狗.js` 与 `酷狗1.js` 是两个不同插件（一个 Thomas喲 的 2025.10.01 版，一个 xixi 的 0.0.1 版），可以同时装、按需切换。
+- `酷狗.js` 与 `酷狗1.js` 是两个不同插件（一个 Thomas喲 的 2025.12.31 版，一个 xixi 的 0.0.2 版），可以同时装、按需切换。
+- 歌词搜索面板只列「`supportedSearchType` 含 `lyric` + 有 `getLyric`」的源：现在能出词的是 酷狗音乐、酷狗1、开心汽水、千千、网易音乐、腾讯音乐；`酷我` 官方取词接口基本返回 `301`、`猫耳FM` 与 `bilibili` 无取词方法、`RadioBrowser` 是电台无词，都不进面板。
+- `酷我.js` 不接别家歌词：酷我官方 `songinfoandlrc` 对绝大多数 id 返回 `status:301 音乐查询失败`（偶发成功，属服务端限流），按「只走官方接口」的原则没有做跨平台兜底；`getMusicInfo` 在同一接口失败时返回空对象，只影响详情页封面，不影响搜索与播放。
 - `RadioBrowser` 是电台源，搜索/播放逻辑与专辑歌手那套不同：搜索结果的「歌手」是电台国家/语种，播放的是直播流，拖动进度条无效属正常。
 - 星海四个音乐源（kg / kw / wy / qs）已于 2026-12-28 下架：它们取直链依赖 `yy.zddyr.top`，该域名已在多个公共 DNS 上返回 NXDOMAIN，搜索到了也播不了。需要时可以自己从上游再取新版。
 
@@ -113,8 +115,8 @@ MusicFree 的音质只有四档，各插件自行映射到平台自己的档位�
 
 | 条目 | 文件 | 版本 |
 |:--|:--|:--|
-| 网易音乐 / 腾讯音乐 / 酷狗音乐 / 开心汽水 | `网易音乐.js` / `腾讯音乐.js` / `酷狗.js` / `汽水音乐.js` | 2025.09.14 / 2025.09.13 / 2025.10.01 / 0.1.5 |
-| 酷我 / 千千 / 猫耳FM / bilibili / 酷狗 | `酷我.js` / `千千.js` / `猫耳FM.js` / `bilibili.js` / `酷狗1.js` | 1.0.0 / 0.1.3 / 0.1.4 / 0.3.0 / 0.0.1 |
+| 网易音乐 / 腾讯音乐 / 酷狗音乐 / 开心汽水 | `网易音乐.js` / `腾讯音乐.js` / `酷狗.js` / `汽水音乐.js` | 2025.09.14 / 2025.09.13 / 2025.12.31 / 0.1.6 |
+| 酷我 / 千千 / 猫耳FM / bilibili / 酷狗 | `酷我.js` / `千千.js` / `猫耳FM.js` / `bilibili.js` / `酷狗1.js` | 1.0.1 / 0.1.4 / 0.1.4 / 0.3.0 / 0.0.2 |
 | RadioBrowser | `xinghai-radio-browser.infov0.2.js` | 0.0.2 |
 
 几个约定：

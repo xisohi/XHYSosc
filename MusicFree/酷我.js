@@ -578,32 +578,38 @@ async function getMediaSource(musicItem, quality) {
 }
 
 async function getMusicInfo(musicItem) {
-  const res = (
-    await axios_1.default.get("http://m.kuwo.cn/newh5/singles/songinfoandlrc", {
-      params: {
-        musicId: musicItem.id,
-        httpStatus: 1,
-      },
-    })
-  ).data;
-  const originalUrl = res.data.songinfo.pic;
-  let picUrl;
-  if (originalUrl.includes("starheads/")) {
-    picUrl = originalUrl.replace(/starheads\/\d+/, "starheads/800");
-  } else if (originalUrl.includes("albumcover/")) {
-    picUrl = originalUrl.replace(/albumcover\/\d+/, "albumcover/800");
+  // 酷我 songinfo 接口会间歇性返回 status:301（data 为 null），失败时返回空对象，避免宿主取歌曲详情时抛错
+  try {
+    const res = (
+      await axios_1.default.get("http://m.kuwo.cn/newh5/singles/songinfoandlrc", {
+        params: {
+          musicId: musicItem.id,
+          httpStatus: 1,
+        },
+      })
+    ).data;
+    const originalUrl = res?.data?.songinfo?.pic;
+    if (!originalUrl) return {};
+    let picUrl = originalUrl;
+    if (originalUrl.includes("starheads/")) {
+      picUrl = originalUrl.replace(/starheads\/\d+/, "starheads/800");
+    } else if (originalUrl.includes("albumcover/")) {
+      picUrl = originalUrl.replace(/albumcover\/\d+/, "albumcover/800");
+    }
+    return {
+      artwork: picUrl,
+    };
+  } catch (e) {
+    return {};
   }
-  return {
-    artwork: picUrl,
-  };
 }
 
 module.exports = {
   platform: "酷我",
   author: "玥然OvO",
-  version: "1.0.0",
+  version: "1.0.1",
   appVersion: ">0.1.0-alpha.0",
-  srcUrl: "https://raw.gitcode.com/Crystim/mfp/raw/main/%E9%85%B7%E6%88%91_%E5%BF%B5%E5%BF%83.js",
+  srcUrl: "https://xhys.xisohi.dpdns.org/MusicFree/酷我.js",
   cacheControl: "no-cache",
   hints: {
     importMusicSheet: [
