@@ -890,9 +890,9 @@ async function getMusicComments(musicItem, page = 1) {
 module.exports = {
     platform: "酷狗音乐",
     author: '反馈Q群@365976134',
-    version: "2025.10.01",
+    version: "2025.12.31",
     appVersion: ">0.4.0-alpha.0",
-    srcUrl: "https://raw.githubusercontent.com/ThomasBy2025/musicfree/refs/heads/main/plugins/kg.js",
+    srcUrl: "https://xhys.xisohi.dpdns.org/MusicFree/酷狗.js",
     cacheControl: "no-store",
     description: "## By: Thomas喲\n#### 版本: 2025.10.01  \n修复酷狗码导入的歌曲没有信息显示  \n修复酷狗码最多导入500首歌的问题  \n#### 版本: 2025.09.14  \n支持导入单曲，获取评论  \n设置用户变量，发现歌单  \n增加酷我渠道，修复解析  \n#### 音源重定向  \n支持的插件如下  \n酷狗音乐, 小枸音乐, 元力KG  \n#### Bug反馈  \n[点我加入反馈群](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=x8r6m0bYYon_pCgT0BRc1ohwZmkkY61Q&authKey=DpmUioCvx45WjRRBnbRT2DsJ7LL6DNY3uau%2BFKPgR%2FSKz4EgYqUjEU5tJNi%2BkNPl&noverify=0&group_code=365976134)  \n#### 支持作者  \n![支持作者](https://raw.githubusercontent.com/ThomasBy2025/hikerview/refs/heads/main/mm_facetoface_collect_qrcode_1757315185814.png)",
     hints: {
